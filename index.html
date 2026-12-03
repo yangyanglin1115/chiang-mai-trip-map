@@ -86,7 +86,7 @@
       font-size: 11.5px; font-weight: 700; box-shadow: 0 3px 12px rgba(196, 98, 68, 0.38);
       white-space: nowrap; letter-spacing: 0.02em;
     }
-    .leaflet-tooltip.villa-label::before { border-top-color: var(--terra) !important; }
+    .leaflet-tooltip.villa-label::before { border-bottom-color: var(--terra) !important; }
 
     /* SVG Icons */
     .ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
@@ -130,10 +130,10 @@
 
     .day-pill {
       flex-shrink: 0; border: 1px solid var(--rule); background: var(--paper);
-      color: var(--muted); border-radius: 999px; padding: 5px 11px;
-      font-family: var(--font); font-size: 0.78rem; font-weight: 700;
+      color: var(--muted); border-radius: 999px; padding: 4.5px 9px;
+      font-family: var(--font); font-size: 0.75rem; font-weight: 700;
       cursor: pointer; transition: all var(--ease); white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 4px;
+      display: inline-flex; align-items: center; gap: 3.5px;
       font-variant-numeric: tabular-nums;
     }
     .day-pill:hover { border-color: var(--sage); color: var(--forest); background: var(--sage-lt); }
@@ -404,7 +404,7 @@
     /* Mobile Responsive Layout (<= 768px) */
     @media (max-width: 768px) {
       :root { --topbar-h: 52px; }
-      #topbar { padding: 0 12px; gap: 6px; }
+      #topbar { padding: 0 12px; gap: 6px; justify-content: space-between; }
       .brand-sub { display: none; }
       .top-sep { display: none; }
       .top-btn span.btn-lbl { display: none; }
@@ -672,8 +672,8 @@
 
     villaMarker.bindTooltip("住宿｜Boxsoon Nimman 6", {
       permanent: true,
-      direction: "top",
-      offset: [0, -20],
+      direction: "bottom",
+      offset: [0, 20],
       className: "villa-label"
     });
 
