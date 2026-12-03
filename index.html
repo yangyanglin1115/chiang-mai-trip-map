@@ -42,6 +42,9 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 16px; }
+    html[data-fs="lg"] { font-size: 18.5px; }
+    html[data-fs="xl"] { font-size: 21px; }
     html, body {
       height: 100%; width: 100%; overflow: hidden;
       font-family: var(--font); background: var(--bg); color: var(--text);
@@ -117,11 +120,11 @@
       color: #faf8f4; box-shadow: 0 2px 7px rgba(36,64,55,0.26);
     }
     .brand-title {
-      font-family: var(--font-disp); font-size: 1.04rem; font-weight: 700;
+      font-family: var(--font-disp); font-size: 16px; font-weight: 700;
       color: var(--forest); line-height: 1.15; white-space: nowrap;
     }
     .brand-sub {
-      font-size: 0.68rem; color: var(--muted); font-weight: 600;
+      font-size: 10.8px; color: var(--muted); font-weight: 600;
       font-variant-numeric: tabular-nums; margin-top: 1px; white-space: nowrap;
     }
 
@@ -137,7 +140,7 @@
     .day-pill {
       flex-shrink: 0; border: 1px solid var(--rule); background: var(--paper);
       color: var(--muted); border-radius: 999px; padding: 4.5px 9px;
-      font-family: var(--font); font-size: 0.75rem; font-weight: 700;
+      font-family: var(--font); font-size: 12px; font-weight: 700;
       cursor: pointer; transition: all var(--ease); white-space: nowrap;
       display: inline-flex; align-items: center; gap: 3.5px;
       font-variant-numeric: tabular-nums;
@@ -149,17 +152,26 @@
     }
     .day-pill.special:not(.active) { border-color: #e4c4b8; color: var(--terra-dark); background: var(--terra-lt); }
     .day-pill.special.active { background: var(--terra); border-color: var(--terra); color: #fff; box-shadow: 0 2px 8px rgba(196,98,68,0.28); }
-    .day-pill .dp-date { font-size: 0.69rem; opacity: 0.82; font-weight: 600; }
+    .day-pill .dp-date { font-size: 11px; opacity: 0.82; font-weight: 600; }
 
     /* Topbar Right Action Buttons */
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .top-btn {
       border: 1px solid var(--rule); background: var(--surface); color: var(--forest);
-      border-radius: 8px; height: 34px; padding: 0 10px;
-      font-family: var(--font); font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 8px; height: 34px; padding: 0 9px;
+      font-family: var(--font); font-size: 12.2px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
       transition: all var(--ease); white-space: nowrap;
     }
+    .fs-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px;
+    }
+    .fs-opt {
+      border: 1px solid var(--rule); background: var(--paper); color: var(--forest);
+      border-radius: 8px; padding: 7px 6px; font-family: var(--font); font-weight: 700;
+      cursor: pointer; transition: all var(--ease); text-align: center;
+    }
+    .fs-opt.on { background: var(--forest); color: #fff; border-color: var(--forest); }
     .top-btn:hover { background: var(--sage-lt); border-color: var(--sage); }
     .top-btn.villa-btn { border-color: #e6c0b2; background: var(--terra-lt); color: var(--terra-dark); }
     .top-btn.villa-btn:hover { background: var(--terra); color: #fff; border-color: var(--terra); }
@@ -438,7 +450,9 @@
         will-change: height;
       }
       #panel.dragging { transition: none !important; user-select: none; }
-      #panel.collapsed { height: 80px; }
+      #panel.collapsed { height: 82px; }
+      html[data-fs="lg"] #panel.collapsed { height: 88px; }
+      html[data-fs="xl"] #panel.collapsed { height: 96px; }
       #panel.expanded { height: 78vh; }
       #sheet-handle-bar {
         display: flex; padding: 10px 16px 6px;
@@ -476,7 +490,11 @@
     <div class="top-actions">
       <button class="top-btn villa-btn" id="btnVilla" title="定位到住宿 Boxsoon Nimman 6">
         <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
-        <span class="btn-lbl">住宿 Villa</span>
+        <span class="btn-lbl">住宿</span>
+      </button>
+      <button class="top-btn" id="btnFontSize" title="切換字體大小（標準／大字／特大）">
+        <span style="font-weight:800;font-size:13px;line-height:1;">字</span>
+        <span id="fontSizeLbl" style="font-size:11px;">標準</span>
       </button>
       <button class="top-btn" id="btnBasemap" title="切換街道／衛星底圖">
         <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -484,7 +502,7 @@
       </button>
       <button class="top-btn" id="btnInfo" title="查看航班、住宿與騎車資訊">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span class="btn-lbl">行前資訊</span>
+        <span class="btn-lbl">行前</span>
       </button>
     </div>
   </header>
@@ -531,6 +549,14 @@
         <button class="modal-close" id="btnCloseModal" aria-label="關閉">
           <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+      </div>
+      <div class="modal-sec">
+        <h4>顯示字體大小</h4>
+        <div class="fs-seg" id="modalFsSeg">
+          <button class="fs-opt" data-fs="md" style="font-size:13px;">標準</button>
+          <button class="fs-opt" data-fs="lg" style="font-size:15px;">大字</button>
+          <button class="fs-opt" data-fs="xl" style="font-size:17px;">特大</button>
+        </div>
       </div>
       <div class="modal-sec">
         <h4>航班資訊（訂位代號 585456）</h4>
@@ -1272,6 +1298,39 @@
         { enableHighAccuracy: true, timeout: 8000 }
       );
     });
+
+    // Font Size Switcher (md / lg / xl, persisted in localStorage)
+    const FS_KEY = "cm_trip_fontsize_v1";
+    const FS_ORDER = ["md", "lg", "xl"];
+    const FS_LABELS = { md: "標準", lg: "大字", xl: "特大" };
+    let currentFs = localStorage.getItem(FS_KEY) || "md";
+    if (!FS_LABELS[currentFs]) currentFs = "md";
+
+    function applyFontSize(mode, notify = false) {
+      currentFs = mode;
+      if (mode === "md") document.documentElement.removeAttribute("data-fs");
+      else document.documentElement.setAttribute("data-fs", mode);
+      localStorage.setItem(FS_KEY, mode);
+
+      const topBtn = document.getElementById("btnFontSize");
+      const topLbl = document.getElementById("fontSizeLbl");
+      topLbl.textContent = FS_LABELS[mode];
+      topBtn.classList.toggle("active", mode !== "md");
+
+      document.querySelectorAll("#modalFsSeg .fs-opt").forEach(b => {
+        b.classList.toggle("on", b.dataset.fs === mode);
+      });
+      if (notify) showToast(`字體已切換：${FS_LABELS[mode]}`);
+    }
+
+    document.getElementById("btnFontSize").addEventListener("click", () => {
+      const next = FS_ORDER[(FS_ORDER.indexOf(currentFs) + 1) % FS_ORDER.length];
+      applyFontSize(next, true);
+    });
+    document.querySelectorAll("#modalFsSeg .fs-opt").forEach(btn => {
+      btn.addEventListener("click", () => applyFontSize(btn.dataset.fs, true));
+    });
+    applyFontSize(currentFs, false);
 
     // Initial Boot — start on Day 1 or All? Starting on "all" gives instant overview, and every Day 1–8 pill is 1 click away!
     selectDay(1);
