@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>清邁跨年慢活度假地圖｜2026–2027 每日行程選單</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #eef2ef;
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --forest: #244037;
+      --sage: #365c4f;
+      --sage-lt: #eaf2ed;
+      --sage-mid: #cfe0d6;
+      --terra: #c46244;
+      --terra-lt: #faece6;
+      --terra-dark: #a2492e;
+      --gold: #a67122;
+      --gold-lt: #faf2e1;
+      --rule: #e0d9cc;
+      --muted: #5d6662;
+      --muted-lt: #8f9893;
+      --text: #1f2b27;
+      --shadow-xs: 0 1px 2px rgba(36, 64, 55, 0.06);
+      --shadow-sm: 0 2px 8px rgba(36, 64, 55, 0.09);
+      --shadow: 0 6px 24px rgba(36, 64, 55, 0.13);
+      --shadow-lg: 0 14px 42px rgba(36, 64, 55, 0.18);
+      --radius: 13px;
+      --radius-sm: 9px;
+      --topbar-h: 58px;
+      --daybar-h: 46px;
+      --panel-w: 376px;
+      --font: 'DM Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-disp: 'Noto Serif TC', Georgia, serif;
+      --ease: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      font-family: var(--font); background: var(--bg); color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #map {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+      background: #e6ece8;
+    }
+    .leaflet-tile { opacity: 0; transition: opacity 0.3s ease !important; }
+    .leaflet-tile-loaded { opacity: 1 !important; }
+    .leaflet-control-attribution {
+      font-size: 10px !important; font-family: var(--font) !important;
+      background: rgba(255,255,255,0.9) !important; color: var(--muted) !important;
+      border-top: 1px solid var(--rule) !important; border-left: 1px solid var(--rule) !important;
+      border-radius: 6px 0 0 0 !important; padding: 2px 7px !important;
+    }
+
+    /* Cartographic Scale Bar */
+    .leaflet-control-scale { margin-bottom: 14px !important; margin-left: 52px !important; }
+    .leaflet-control-scale-line {
+      border: 1.5px solid var(--forest) !important; border-top: none !important;
+      background: rgba(255,255,255,0.88) !important; color: var(--forest) !important;
+      font-family: var(--font) !important; font-size: 10px !important; font-weight: 700 !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Editorial Tooltip */
+    .leaflet-tooltip.cm-tip {
+      background: var(--forest); color: #fff; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 7px; padding: 5px 10px; font-family: var(--font);
+      font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px rgba(20,40,34,0.26);
+      white-space: nowrap;
+    }
+    .leaflet-tooltip.cm-tip::before { border-top-color: var(--forest) !important; }
+
+    /* Villa Permanent Label */
+    .leaflet-tooltip.villa-label {
+      background: var(--terra); color: #fff; border: 1.5px solid #fff;
+      border-radius: 999px; padding: 3px 10px; font-family: var(--font);
+      font-size: 11.5px; font-weight: 700; box-shadow: 0 3px 12px rgba(196, 98, 68, 0.38);
+      white-space: nowrap; letter-spacing: 0.02em;
+    }
+    .leaflet-tooltip.villa-label::before { border-top-color: var(--terra) !important; }
+
+    /* SVG Icons */
+    .ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
+    .ico-sm { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
+
+    /* 1. Single-Row Frosted Top Bar */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 950;
+      height: var(--topbar-h); display: flex; align-items: center; gap: 10px;
+      padding: 0 16px; background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule); box-shadow: 0 1px 10px rgba(36,64,55,0.06);
+    }
+
+    #brand {
+      display: flex; align-items: center; gap: 9px; flex-shrink: 0; cursor: pointer;
+    }
+    #brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(145deg, var(--sage), var(--forest));
+      display: flex; align-items: center; justify-content: center;
+      color: #faf8f4; box-shadow: 0 2px 7px rgba(36,64,55,0.26);
+    }
+    .brand-title {
+      font-family: var(--font-disp); font-size: 1.04rem; font-weight: 700;
+      color: var(--forest); line-height: 1.15; white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 0.68rem; color: var(--muted); font-weight: 600;
+      font-variant-numeric: tabular-nums; margin-top: 1px; white-space: nowrap;
+    }
+
+    .top-sep { width: 1px; height: 22px; background: var(--rule); flex-shrink: 0; }
+
+    /* Day Selector Pills (Desktop inline, Mobile second compact bar) */
+    #daybar {
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; scrollbar-width: none; flex: 1; padding: 2px 0;
+    }
+    #daybar::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      flex-shrink: 0; border: 1px solid var(--rule); background: var(--paper);
+      color: var(--muted); border-radius: 999px; padding: 5px 11px;
+      font-family: var(--font); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: all var(--ease); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .day-pill:hover { border-color: var(--sage); color: var(--forest); background: var(--sage-lt); }
+    .day-pill.active {
+      background: var(--forest); border-color: var(--forest); color: #fff;
+      box-shadow: 0 2px 8px rgba(36,64,55,0.24);
+    }
+    .day-pill.special:not(.active) { border-color: #e4c4b8; color: var(--terra-dark); background: var(--terra-lt); }
+    .day-pill.special.active { background: var(--terra); border-color: var(--terra); color: #fff; box-shadow: 0 2px 8px rgba(196,98,68,0.28); }
+    .day-pill .dp-date { font-size: 0.69rem; opacity: 0.82; font-weight: 600; }
+
+    /* Topbar Right Action Buttons */
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .top-btn {
+      border: 1px solid var(--rule); background: var(--surface); color: var(--forest);
+      border-radius: 8px; height: 34px; padding: 0 10px;
+      font-family: var(--font); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all var(--ease); white-space: nowrap;
+    }
+    .top-btn:hover { background: var(--sage-lt); border-color: var(--sage); }
+    .top-btn.villa-btn { border-color: #e6c0b2; background: var(--terra-lt); color: var(--terra-dark); }
+    .top-btn.villa-btn:hover { background: var(--terra); color: #fff; border-color: var(--terra); }
+    .top-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    /* Floating Map Controls (Bottom Left: North Arrow + Zoom + GPS) */
+    #north-arrow {
+      position: fixed; left: 14px; bottom: 14px; z-index: 700;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: rgba(255,255,255,0.92); border: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-xs); pointer-events: none;
+    }
+
+    #map-tools {
+      position: fixed; left: 14px; top: calc(var(--topbar-h) + 14px); z-index: 750;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .map-tool-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--rule); background: rgba(255,255,255,0.95);
+      color: var(--forest); cursor: pointer; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--ease);
+    }
+    .map-tool-btn:hover { background: var(--sage-lt); border-color: var(--sage); }
+
+    /* Custom Marker Pins */
+    .pin-villa {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--terra); border: 3px solid #fff;
+      box-shadow: 0 4px 14px rgba(196,98,68,0.48);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; position: relative;
+    }
+    .pin-villa::after {
+      content: ""; position: absolute; inset: -6px; border-radius: 50%;
+      border: 2px solid rgba(196,98,68,0.45);
+      animation: villaPulse 2.2s ease-out infinite;
+    }
+    @keyframes villaPulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .pin-spot {
+      min-width: 28px; height: 28px; padding: 0 7px; border-radius: 999px;
+      background: var(--forest); color: #fff; border: 2.5px solid #fff;
+      font-family: var(--font); font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(36,64,55,0.34);
+      transition: transform 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+    .pin-spot.warm { background: #b86730; }
+    .pin-spot.picked { background: #1e7a52; box-shadow: 0 0 0 3px rgba(30,122,82,0.28), 0 3px 10px rgba(0,0,0,0.25); }
+    .pin-spot.selected {
+      transform: scale(1.22); background: var(--terra);
+      box-shadow: 0 0 0 4px rgba(196,98,68,0.3), 0 5px 16px rgba(36,64,55,0.35);
+      z-index: 999 !important;
+    }
+
+    /* 2. Responsive Day / Detail Side Panel */
+    #panel {
+      position: fixed; top: calc(var(--topbar-h) + 12px); right: 14px; bottom: 14px;
+      width: var(--panel-w); z-index: 860;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(14px);
+      border: 1px solid var(--rule); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
+      overflow: hidden; transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #panel-accent {
+      height: 4px; width: 100%; flex-shrink: 0;
+      background: linear-gradient(90deg, var(--forest), var(--sage), var(--terra));
+    }
+    #sheet-handle-bar {
+      display: none; padding: 8px 14px 4px; cursor: pointer;
+      align-items: center; justify-content: center; flex-direction: column; gap: 4px;
+      border-bottom: 1px solid transparent; flex-shrink: 0;
+    }
+    .sheet-pill { width: 38px; height: 4px; border-radius: 99px; background: #cbd3ce; }
+
+    #panel-head {
+      padding: 12px 15px 10px; border-bottom: 1px solid var(--rule);
+      background: var(--paper); flex-shrink: 0;
+    }
+    .ph-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ph-kicker {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
+      color: var(--terra); text-transform: uppercase;
+    }
+    .ph-title {
+      font-family: var(--font-disp); font-size: 1.12rem; font-weight: 700;
+      color: var(--forest); margin-top: 2px; line-height: 1.25;
+    }
+    .ph-note {
+      font-size: 0.77rem; color: var(--muted); margin-top: 5px; line-height: 1.45;
+      background: #f2eee6; padding: 6px 9px; border-radius: 7px;
+    }
+    .picked-badge {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--sage-lt); color: var(--forest); border: 1px solid var(--sage-mid);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+
+    #panel-body {
+      flex: 1; overflow-y: auto; padding: 11px 13px 16px;
+      scrollbar-width: thin; scrollbar-color: #cfd6d1 transparent;
+    }
+
+    /* Option Cards Inside Day Panel */
+    .slot-title {
+      font-size: 0.74rem; font-weight: 800; color: var(--sage);
+      margin: 8px 0 6px; display: flex; align-items: center; gap: 6px;
+    }
+    .slot-title:first-child { margin-top: 0; }
+    .slot-title::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+    .opt-card {
+      display: flex; gap: 10px; padding: 9px; margin-bottom: 8px;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+      cursor: pointer; transition: all var(--ease); position: relative;
+    }
+    .opt-card:hover { border-color: var(--sage); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .opt-card.active { border-color: var(--terra); background: #fffbf9; box-shadow: 0 0 0 2px rgba(196,98,68,0.16); }
+    .opt-card.picked { border-left: 3.5px solid #1e7a52; }
+
+    .opt-thumb {
+      width: 82px; height: 82px; border-radius: 8px; object-fit: cover;
+      flex-shrink: 0; background: #e8e4dc;
+    }
+    .opt-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .opt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .opt-code {
+      display: inline-block; font-size: 0.67rem; font-weight: 800;
+      padding: 1px 6px; border-radius: 4px; background: var(--forest); color: #fff;
+      margin-bottom: 3px;
+    }
+    .opt-code.warm { background: var(--terra); }
+    .opt-name { font-size: 0.88rem; font-weight: 700; color: var(--forest); line-height: 1.25; }
+    .opt-hrs { font-size: 0.72rem; font-weight: 600; color: var(--terra-dark); margin-top: 2px; }
+    .opt-commute {
+      font-size: 0.71rem; font-weight: 700; color: var(--forest);
+      background: var(--sage-lt); padding: 2px 6px; border-radius: 5px;
+      margin-top: 4px; display: inline-block; font-variant-numeric: tabular-nums;
+    }
+
+    .pick-btn {
+      width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--rule);
+      background: var(--paper); color: var(--muted-lt); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all var(--ease);
+    }
+    .pick-btn:hover { border-color: #1e7a52; color: #1e7a52; }
+    .pick-btn.on { background: #1e7a52; border-color: #1e7a52; color: #fff; }
+
+    /* Detail View Inside Panel */
+    .detail-back {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: none; background: none; color: var(--sage); font-family: var(--font);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 0 0 8px 0;
+    }
+    .detail-back:hover { color: var(--forest); }
+    .detail-hero {
+      width: 100%; height: 175px; border-radius: 10px; object-fit: cover;
+      background: #e8e4dc; display: block; margin-bottom: 10px;
+    }
+    .detail-title {
+      font-family: var(--font-disp); font-size: 1.18rem; font-weight: 700;
+      color: var(--forest); line-height: 1.25; margin-bottom: 6px;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
+    }
+    .kpi-card {
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .kpi-lbl { font-size: 0.69rem; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .kpi-val { font-size: 0.94rem; font-weight: 800; color: var(--forest); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .kv-box {
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 9px;
+      overflow: hidden; margin-bottom: 11px;
+    }
+    .kv-row {
+      display: flex; justify-content: space-between; gap: 10px; padding: 8px 11px;
+      border-bottom: 1px solid #f0ebe2; font-size: 0.8rem;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .kv-v { color: var(--text); font-weight: 600; text-align: right; }
+
+    .detail-desc {
+      font-size: 0.83rem; color: #404a46; line-height: 1.55; margin-bottom: 13px;
+    }
+    .detail-actions { display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1; border: none; border-radius: 9px; padding: 10px 12px;
+      background: var(--forest); color: #fff; font-family: var(--font);
+      font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all var(--ease);
+    }
+    .btn-primary:hover { background: var(--sage); }
+    .btn-secondary {
+      border: 1.5px solid var(--rule); border-radius: 9px; padding: 10px 12px;
+      background: var(--paper); color: var(--forest); font-family: var(--font);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all var(--ease);
+    }
+    .btn-secondary.on { background: #1e7a52; border-color: #1e7a52; color: #fff; }
+
+    /* Trip Info Modal */
+    #info-modal {
+      position: fixed; inset: 0; z-index: 1200;
+      background: rgba(20, 36, 30, 0.45); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #info-modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border-radius: 14px; border: 1px solid var(--rule);
+      box-shadow: var(--shadow-lg); padding: 18px 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-title { font-family: var(--font-disp); font-size: 1.15rem; font-weight: 700; color: var(--forest); }
+    .modal-close {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--rule);
+      background: var(--paper); color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-sec { margin-bottom: 12px; }
+    .modal-sec h4 { font-size: 0.82rem; font-weight: 800; color: var(--terra); margin-bottom: 6px; }
+    .modal-sec p, .modal-sec li { font-size: 0.81rem; color: #3d4743; line-height: 1.5; }
+    .modal-sec ul { padding-left: 16px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; top: calc(var(--topbar-h) + 16px); transform: translateX(-50%) translateY(-10px);
+      z-index: 1300; background: var(--forest); color: #fff; font-size: 0.8rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile Responsive Layout (<= 768px) */
+    @media (max-width: 768px) {
+      :root { --topbar-h: 52px; }
+      #topbar { padding: 0 12px; gap: 6px; }
+      .brand-sub { display: none; }
+      .top-sep { display: none; }
+      .top-btn span.btn-lbl { display: none; }
+      .top-btn { padding: 0 9px; }
+
+      /* Move daybar into clean docked strip right under topbar */
+      #daybar {
+        position: fixed; top: var(--topbar-h); left: 0; right: 0; z-index: 940;
+        height: var(--daybar-h); padding: 6px 12px;
+        background: rgba(250, 248, 244, 0.96); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--rule);
+      }
+
+      #map-tools { top: calc(var(--topbar-h) + var(--daybar-h) + 10px); left: 10px; }
+      #north-arrow { left: 10px; bottom: 86px; }
+      .leaflet-control-scale { margin-bottom: 86px !important; margin-left: 48px !important; }
+
+      /* Bottom Sheet Panel */
+      #panel {
+        top: auto; left: 0; right: 0; bottom: 0; width: 100%;
+        height: 46vh; max-height: 76vh; border-radius: 16px 16px 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        padding-bottom: var(--safe-bottom);
+      }
+      #panel.collapsed { height: 74px; }
+      #panel.expanded { height: 74vh; }
+      #sheet-handle-bar { display: flex; }
+      #panel-head { padding: 4px 14px 9px; }
+      .ph-note { display: none; }
+      #panel.expanded .ph-note { display: block; }
+      #toast { top: calc(var(--topbar-h) + var(--daybar-h) + 12px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Top Navigation Bar -->
+  <header id="topbar">
+    <div id="brand" title="重設檢視並顯示全部景點">
+      <div id="brand-badge">
+        <svg class="ico" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">清邁跨年慢活地圖</div>
+        <div class="brand-sub">2026/12/28 – 2027/01/04・6 人選單</div>
+      </div>
+    </div>
+
+    <div class="top-sep"></div>
+
+    <nav id="daybar" aria-label="行程天數切換"></nav>
+
+    <div class="top-actions">
+      <button class="top-btn villa-btn" id="btnVilla" title="定位到住宿 Boxsoon Nimman 6">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg>
+        <span class="btn-lbl">住宿 Villa</span>
+      </button>
+      <button class="top-btn" id="btnBasemap" title="切換街道／衛星底圖">
+        <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span class="btn-lbl" id="basemapLbl">衛星圖</span>
+      </button>
+      <button class="top-btn" id="btnInfo" title="查看航班、住宿與騎車資訊">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span class="btn-lbl">行前資訊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Map Left Tools -->
+  <div id="map-tools">
+    <button class="map-tool-btn" id="btnZoomIn" title="放大">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="map-tool-btn" id="btnZoomOut" title="縮小">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <button class="map-tool-btn" id="btnFit" title="縮放至當日全部景點與住宿">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+    <button class="map-tool-btn" id="btnGps" title="定位我目前位置">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+    </button>
+  </div>
+
+  <!-- Minimal North Arrow -->
+  <div id="north-arrow" title="正北">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+      <path d="M8 1L12.5 13L8 10.5L3.5 13L8 1Z" fill="#244037"/>
+      <text x="8" y="17.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#244037" font-family="DM Sans, sans-serif">N</text>
+    </svg>
+  </div>
+
+  <!-- Side / Bottom Sheet Panel -->
+  <aside id="panel">
+    <div id="panel-accent"></div>
+    <div id="sheet-handle-bar" title="點此展開或收合清單">
+      <div class="sheet-pill"></div>
+    </div>
+    <div id="panel-head"></div>
+    <div id="panel-body"></div>
+  </aside>
+
+  <!-- Trip Info Modal -->
+  <div id="info-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">行前核心資訊 &amp; 提醒</div>
+        <button class="modal-close" id="btnCloseModal" aria-label="關閉">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-sec">
+        <h4>航班資訊（訂位代號 585456）</h4>
+        <ul>
+          <li><strong>去程 12/28（一）</strong>：高雄→香港 11:25 (CX431) 轉 香港→清邁 16:55 (UO744，約 19:00 抵達)</li>
+          <li><strong>回程 01/04（一）</strong>：清邁→香港 10:35 (UO757) 轉 香港→高雄 16:45 (CX458)</li>
+          <li><strong>行李限額</strong>：手提＋個人物品合計 7kg ／ 託運 1 件 23kg；去程 12/26–27 開放免費選位。</li>
+        </ul>
+      </div>
+      <div class="modal-sec">
+        <h4>住宿資訊（地圖常駐橘紅地標）</h4>
+        <ul>
+          <li><strong>Boxsoon Nimman 6 # 3beds 4baths</strong>（7 晚・6 位成人・無附餐）</li>
+          <li><strong>地址</strong>：9/6 Soi Sukkasem 4, Suthep, Chiang Mai（寧曼核心靜巷）</li>
+          <li><strong>入住／退房</strong>：15:00 後入住（自助信箱領鑰匙，須提前告知抵達時間）／ 11:00 前退房；12/22 23:59 前免費取消。</li>
+        </ul>
+      </div>
+      <div class="modal-sec" style="margin-bottom:0">
+        <h4>清邁通勤＆慢活小提醒</h4>
+        <ul>
+          <li><strong>騎車注意</strong>：泰國靠左行駛、古城護城河常有臨檢，租機車務必帶<strong>台灣國際駕照（機車類）</strong>並全程戴安全帽。</li>
+          <li><strong>叫車與包車</strong>：市區 6 人可用 Grab / Bolt 叫大車或兩台小車；素帖山或近郊包 9 人座保母車最輕鬆。</li>
+          <li><strong>氣候穿搭</strong>：12 月底～1 月初白天 26–29°C、早晚微涼 15–18°C，建議帶件防風薄外套。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // ==================== 1. DATA: VILLA + 8 DAYS + 24 REAL-PHOTO SPOTS ====================
+    const VILLA = {
+      id: "villa",
+      name: "Boxsoon Nimman 6（住宿 Villa）",
+      lat: 18.80040,
+      lng: 98.96412,
+      address: "9/6 Soi Sukkasem 4, Suthep, Mueang Chiang Mai 50200",
+      hours: "15:00 後入住 ／ 11:00 前退房",
+      desc: "3 房 4 衛獨棟別墅（訂 6 位成人・無附餐），位在寧曼核心安靜巷弄，走路 5–7 分鐘即達 One Nimman 與 MAYA 百貨。自助信箱領取鑰匙，請提前告知屋主預計抵達時間。",
+      photo: "photos/one_nimman.jpg"
+    };
+
+    const DAYS = [
+      { key: "all", label: "全部", date: "全 8 天", title: "全部推薦景點總覽", note: "橘紅色地標為住宿 Villa，上方點選第 1–8 天即可看當天的點餐式選項！" },
+      { key: 1, label: "D1", date: "12/28 一", title: "Day 1｜抵達清邁・入住開機", note: "約 19:00 落地、20:00–20:30 抵 Villa（Khao Soi 約 20:30 打烊已移至 Day 2）。今晚挑開到 22:00–23:00 的店最從容！" },
+      { key: 2, label: "D2", date: "12/29 二", title: "Day 2｜寧曼慢活日（步行全收）", note: "零拉車超放鬆！除清邁大學夜市（騎車 5 分）外，其餘走路 4–7 分鐘就能全收到。" },
+      { key: 3, label: "D3", date: "12/30 三", title: "Day 3｜古城慢遊 OR 森林文青聚落", note: "白天 3 大路線擇一就很充實（週三全部有營業，Baan Kang Wat 週一公休）；晚上推薦平河河畔晚餐。" },
+      { key: 4, label: "D4", date: "12/31 四", special: true, title: "Day 4｜跨年夜・輕鬆迎新年", note: "跨年夜古城易塞車！想散場免塞車首推步行 5 分鐘的 One Nimman；去高空吧或天燈晚會請提早預訂。" },
+      { key: 5, label: "D5", date: "01/01 五", title: "Day 5｜元旦・徹底睡到自然醒", note: "不排早起行程！睡到中午再決定下午在寧曼咖啡 SPA 耍廢，或 15:30 上素帖山雙龍寺看夕陽夜景。" },
+      { key: 6, label: "D6", date: "01/02 六", special: true, title: "Day 6｜限定週末早市 ＋ 週六夜市", note: "真心市集與椰林市集皆為週末限定且午後收攤，建議 09:00–11:30 到；下午可回 Villa 午休再逛夜市。" },
+      { key: 7, label: "D7", date: "01/03 日", title: "Day 7｜大象體驗・伴手禮 ＋ 週日夜市", note: "最後完整一天！白天可選半日大象保護區或瓦洛洛掃伴手禮，晚上逛清邁規模最大的週日夜市。" },
+      { key: 8, label: "D8", date: "01/04 一", title: "Day 8｜悠閒退房・搭機返台", note: "10:35 起飛（UO757 轉 CX458），建議 08:00 從 Villa 叫車去清邁機場，車程僅 15–20 分鐘！" }
+    ];
+
+    const SPOTS = [
+      // DAY 1
+      { id: "d1_onenimman", day: 1, code: "A1", slot: "今晚可選（開至 22:00–23:00）", name: "One Nimman 寧曼一號", lat: 18.80010, lng: 98.96800, hours: "每日 11:00–22:00", scooter: "2 分", walk: "5 分", photo: "photos/one_nimman.jpg", desc: "歐風紅磚廣場、選物店與美食市集，首日走路來吃 Ginger Farm Kitchen 或小吃區最輕鬆。" },
+      { id: "d1_maya", day: 1, code: "A2", slot: "今晚可選（開至 22:00–23:00）", name: "MAYA 百貨 & Rimping 超市", lat: 18.80220, lng: 98.96740, hours: "每日 10:00–22:00", scooter: "3 分", walk: "7 分", photo: "photos/maya.jpg", desc: "地下室大型 Rimping 超市超好買，抵達首日採購礦泉水、熱帶水果、泰式零食回 Villa 剛剛好。" },
+      { id: "d1_spa", day: 1, code: "B", warm: true, slot: "今晚可選（開至 22:00–23:00）", name: "Makkha Spa 深夜按摩", lat: 18.79680, lng: 98.97020, hours: "每日 10:00–23:00", scooter: "2–3 分", walk: "5–8 分", photo: "photos/spa.jpg", desc: "叫外送簡單吃後直接來按 1 小時腳底或全身泰式按摩，瞬間消除搭機疲勞（Soi 13 也有多間平價小店）。" },
+
+      // DAY 2
+      { id: "d2_ristr8to", day: 2, code: "早A", warm: true, slot: "早上／午餐可選", name: "Ristr8to 世界拉花冠軍咖啡", lat: 18.79910, lng: 98.96720, hours: "每日 07:30–18:30（晚上不開）", scooter: "2 分", walk: "4 分", photo: "photos/ristr8to.jpg", desc: "清邁咖啡控必朝聖的世界拉花冠軍名店，就在 Nimman Soi 3，走路 4 分鐘即達。" },
+      { id: "d2_brunch", day: 2, code: "早B", slot: "早上／午餐可選", name: "Rustic & Blue ／ GRAPH Cafe", lat: 18.79810, lng: 98.96890, hours: "08:30–21:30 ／ 11:00–20:00", scooter: "2–3 分", walk: "5–7 分", photo: "photos/brunch_cafe.jpg", desc: "在綠意花園裡吃豐盛早午餐，或散步去 One Nimman 喝 GRAPH 手沖與 % Arabica 放空。" },
+      { id: "d2_khaosoi", day: 2, code: "午餐", warm: true, slot: "早上／午餐可選", name: "Khao Soi Nimman 泰北咖哩麵", lat: 18.79795, lng: 98.96935, hours: "每日 10:00–20:30", scooter: "3 分", walk: "6 分", photo: "photos/khao_soi.jpg", desc: "酥脆炸麵搭配濃郁椰香咖哩湯頭與酸菜紅蔥頭，清邁最代表性的國民美食，Soi 7 走路即達。" },
+      { id: "d2_thinkpark", day: 2, code: "下午", slot: "下午／晚上可選", name: "Think Park & 巷弄選物", lat: 18.80150, lng: 98.96750, hours: "每日 11:00–22:00", scooter: "2 分", walk: "6 分", photo: "photos/think_park.jpg", desc: "文創小攤、裝置藝術與寧曼設計選物街區；逛累隨時可預約 Fah Lanna Spa（Soi 15，12:00–21:00）。" },
+      { id: "d2_ginger", day: 2, code: "晚A", warm: true, slot: "下午／晚上可選", name: "Ginger Farm ／ Kiew Kai Ka", lat: 18.79985, lng: 98.96830, hours: "每日 11:00–22:00", scooter: "2 分", walk: "5 分", photo: "photos/thai_cuisine.jpg", desc: "兩家米其林推薦餐廳都在 One Nimman 內！主打泰北有機農場料理與精緻泰菜，6 人聚餐氣氛滿分。" },
+      { id: "d2_malin", day: 2, code: "晚B", slot: "下午／晚上可選", name: "清邁大學夜市 Malin Plaza", lat: 18.80280, lng: 98.95370, hours: "每日 17:00–23:00", scooter: "5 分", walk: "18 分", photo: "photos/malin_plaza.jpg", desc: "離寧曼最近的在地學生夜市，烤肉串、芒果糯米飯、泰奶與平價服飾選擇超多。" },
+
+      // DAY 3
+      { id: "d3_chedi", day: 3, code: "A1", slot: "白天路線 A（古城）＆ C（料理課）", name: "柴迪隆寺 Wat Chedi Luang", lat: 18.78694, lng: 98.98639, hours: "每日 06:00–18:00", scooter: "12 分", walk: "45 分", photo: "photos/chedi_luang.jpg", desc: "六百年歷史宏偉紅磚古佛塔遺址，古城最具震撼力的地標，散步拍照必訪。" },
+      { id: "d3_phrasingh", day: 3, code: "A2", slot: "白天路線 A（古城）＆ C（料理課）", name: "帕邢寺 Wat Phra Singh", lat: 18.78875, lng: 98.98121, hours: "每日 06:00–20:00", scooter: "10 分", walk: "38 分", photo: "photos/wat_phra_singh.jpg", desc: "清邁地位最崇高的蘭納寺廟，金碧輝煌殿堂與清幽庭院，離柴迪隆寺步行即可順遊。" },
+      { id: "d3_cooking", day: 3, code: "C", warm: true, slot: "白天路線 A（古城）＆ C（料理課）", name: "半日泰式料理課", lat: 18.78980, lng: 98.99050, hours: "上午場約 09:00–13:30（含接送）", scooter: "15–25 分", walk: "不建議步行", photo: "photos/cooking_class.jpg", desc: "老師帶逛傳統菜市場認識泰式香料，再親手煮 4 道經典泰菜當午餐，6 人一起玩超有趣！" },
+      { id: "d3_baankangwat", day: 3, code: "B1", warm: true, slot: "白天路線 B（森林文青）＆ 晚上推薦", name: "Baan Kang Wat 藝術村", lat: 18.77608, lng: 98.94837, hours: "週二～日 10:00–18:00（週一公休）", scooter: "15 分", walk: "75 分", photo: "photos/baan_kang_wat.jpg", desc: "隱身素帖山腳的綠意木造文青聚落，集結手作陶藝、獨立書店與質感咖啡館（週三正常營業）。" },
+      { id: "d3_umong", day: 3, code: "B2", slot: "白天路線 B（森林文青）＆ 晚上推薦", name: "悟孟寺 Wat Umong", lat: 18.78318, lng: 98.95131, hours: "每日 05:00–20:00", scooter: "12 分", walk: "65 分", photo: "photos/wat_umong.jpg", desc: "被樹林包圍的七百年紅磚隧道古寺，清幽涼爽人潮少，就在藝術村旁邊適合排一起。" },
+      { id: "d3_pingriver", day: 3, code: "晚上", slot: "白天路線 B（森林文青）＆ 晚上推薦", name: "平河河畔景觀餐廳", lat: 18.79400, lng: 99.00080, hours: "傍晚～夜間最美", scooter: "15–18 分", walk: "65 分", photo: "photos/ping_river.jpg", desc: "在 Ping River 河岸吃浪漫泰菜吹晚風（如 The Good View、Deck 1），現場音樂超有度假氛圍。" },
+
+      // DAY 4
+      { id: "d4_skybar", day: 4, code: "A", warm: true, slot: "跨年夜可選（依氛圍挑選）", name: "高空酒吧看煙火 ／ CAD 萬人天燈", lat: 18.78460, lng: 99.00160, hours: "12/31 夜間限定（須提早預訂）", scooter: "15 分(高空吧)", walk: "不建議步行", photo: "photos/lanterns.jpg", desc: "質感微醺派可訂 Meliá 頂樓 MAI The Sky Bar 看煙火；奇景派可預訂 CAD 跨年天燈晚會（含接送，車程約 45 分）。" },
+      { id: "d4_onenimman", day: 4, code: "B", slot: "跨年夜可選（依氛圍挑選）", name: "One Nimman / MAYA 倒數", lat: 18.80070, lng: 98.96770, hours: "跨年夜熱鬧市集與倒數", scooter: "2 分", walk: "5 分", photo: "photos/one_nimman.jpg", desc: "現場音樂與跨年市集氣氛熱鬧，最大優勢是倒數完直接走路 5 分鐘回 Villa 完全不塞車！" },
+      { id: "d4_thaphae", day: 4, code: "C", slot: "跨年夜可選（依氛圍挑選）", name: "塔佩門倒數 ／ 柴迪隆寺祈福", lat: 18.78757, lng: 98.99342, hours: "古城跨年夜通宵熱鬧", scooter: "12–15 分", walk: "55 分", photo: "photos/tha_phae_gate.jpg", desc: "在紅磚古城門廣場感受萬人街頭倒數派對，或走進柴迪隆寺參加泰國傳統跨年誦經祈福。" },
+
+      // DAY 5
+      { id: "d5_cafe", day: 5, code: "A1", slot: "元旦下午可選（不排早起）", name: "寧曼庭園咖啡廳放空 ＋ 白色市集", lat: 18.79850, lng: 98.96820, hours: "睡到自然醒再出門", scooter: "2–3 分", walk: "5–7 分", photo: "photos/brunch_cafe.jpg", desc: "睡到中午吃早午餐、找間咖啡廳看書聊天，週五傍晚 15:00 起 One Nimman 旁還會開白色市集！" },
+      { id: "d5_spa", day: 5, code: "A2", slot: "元旦下午可選（不排早起）", name: "Fah Lanna / Makkha 2H 精油 SPA", lat: 18.79630, lng: 98.97080, hours: "12:00–21:00 ／ 10:00–23:00", scooter: "2–3 分", walk: "5–8 分", photo: "photos/spa.jpg", desc: "用 2 小時草藥球與精油芳療幫自己在新年的第一天徹底充電放鬆（跨年連假建議提前預約）。" },
+      { id: "d5_doisuthep", day: 5, code: "B", warm: true, slot: "元旦下午可選（不排早起）", name: "素帖山雙龍寺看夕陽夜景", lat: 18.80520, lng: 98.92140, hours: "每日 06:00–20:00", scooter: "25–30 分(山路)", walk: "約 3 小時(山路)", photo: "photos/doi_suthep.jpg", desc: "15:30 上山時間最美，一次收進金碧輝煌舍利塔、黃昏夕陽與俯瞰清邁市區點燈夜景（山路彎多也可包車）。" },
+
+      // DAY 6
+      { id: "d6_jingjai", day: 6, code: "早A", warm: true, slot: "週末限定早市（建議 09:00–11:30）", name: "真心市集 Jing Jai Market", lat: 18.80370, lng: 98.99030, hours: "週六日 06:30–14:30", scooter: "10–12 分", walk: "50 分", photo: "photos/jing_jai.jpg", desc: "清邁質感天花板！大樹下聽現場民謠、吃有機農夫早市、逛在地設計師手作服飾與陶器。" },
+      { id: "d6_coconut", day: 6, code: "早B", warm: true, slot: "週末限定早市（建議 09:00–11:30）", name: "椰林市集 Coconut Market", lat: 18.81820, lng: 99.01350, hours: "週六日 08:00–14:30", scooter: "18–20 分", walk: "95 分", photo: "photos/coconut_market.jpg", desc: "藏在高大椰子樹林與小溪畔的悠閒市集，邊喝現剖冰椰子水邊拍照逛小吃超放鬆。" },
+      { id: "d6_wualai", day: 6, code: "晚上", slot: "週六限定夜市", name: "週六夜市 & 銀廟 Wua Lai", lat: 18.78085, lng: 98.98770, hours: "週六 17:00–22:00", scooter: "12–15 分", walk: "65 分", photo: "photos/wua_lai.jpg", desc: "以傳統銀飾工藝與豐富小吃聞名的週六步行街，順路必看夜間打燈超夢幻的純銀寺廟 Wat Sri Suphan。" },
+
+      // DAY 7
+      { id: "d7_elephant", day: 7, code: "白天A", slot: "白天可選", name: "大象保護區半日體驗", lat: 18.86800, lng: 98.94800, hours: "約 07:30–13:00（含專車接送）", scooter: "60–90 分(郊區)", walk: "無法步行", photo: "photos/elephant.jpg", desc: "不騎大象友善保護園區，近距離餵食、散步、幫大象洗澡（標點為往北郊方向示意，皆含 Villa 專車接送）。" },
+      { id: "d7_warorot", day: 7, code: "白天B", slot: "白天可選", name: "瓦洛洛市場採買伴手禮", lat: 18.79020, lng: 99.00045, hours: "每日 06:00–18:00", scooter: "15 分", walk: "60 分", photo: "photos/warorot.jpg", desc: "清邁最大百年傳統批發市場，最後一天掃貨芒果乾、龍眼乾、泰式香料與零食最划算。" },
+      { id: "d7_sunday", day: 7, code: "晚上", warm: true, slot: "週日限定夜市", name: "週日夜市 Tha Phae Walking Street", lat: 18.78820, lng: 98.98960, hours: "週日 17:00–22:00", scooter: "12–15 分", walk: "55 分", photo: "photos/night_market.jpg", desc: "清邁規模最大夜市！從塔佩門一路延伸進古城中心，手作紀念品、燈飾與美食最齊全。" },
+
+      // DAY 8
+      { id: "d8_airport", day: 8, code: "返台", slot: "搭機返程", name: "清邁國際機場（CNX）", lat: 18.76667, lng: 98.96250, hours: "10:35 起飛（建議 08:00 出發）", scooter: "15–20 分", walk: "60 分", photo: "photos/one_nimman.jpg", desc: "從 Villa 叫車僅 15–20 分鐘即可抵達機場！搭乘 UO757（10:35）轉國泰 CX458（16:45）平安返抵高雄。" }
+    ];
+
+    // ==================== 2. MAP INITIALIZATION ====================
+    const STORAGE_KEY = "cm_trip_picks_v1";
+    let picks = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let currentDay = "all";
+    let selectedSpotId = null;
+    let isSatellite = false;
+    let gpsMarker = null;
+
+    const CM_BOUNDS = L.latLngBounds([18.72, 98.86], [18.92, 99.08]);
+
+    const map = L.map("map", {
+      center: [VILLA.lat, VILLA.lng],
+      zoom: 14,
+      minZoom: 11,
+      maxZoom: 19,
+      zoomControl: false,
+      preferCanvas: true
+    });
+
+    // Dedicated Panes so Villa pin is ALWAYS on top
+    map.createPane("routePane").style.zIndex = 410;
+    map.createPane("spotsPane").style.zIndex = 480;
+    map.createPane("villaPane").style.zIndex = 560;
+    map.createPane("gpsPane").style.zIndex = 620;
+
+    // Clean, API-key-free Basemaps (OSM + Esri World Imagery)
+    const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri"
+    });
+
+    L.control.scale({ imperial: false, metric: true, position: "bottomleft" }).addTo(map);
+
+    // Always-visible Villa Marker
+    const villaIcon = L.divIcon({
+      className: "",
+      html: `<div class="pin-villa"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6h6v6"/></svg></div>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18]
+    });
+
+    const villaMarker = L.marker([VILLA.lat, VILLA.lng], {
+      icon: villaIcon,
+      pane: "villaPane",
+      zIndexOffset: 1000
+    }).addTo(map);
+
+    villaMarker.bindTooltip("住宿｜Boxsoon Nimman 6", {
+      permanent: true,
+      direction: "top",
+      offset: [0, -20],
+      className: "villa-label"
+    });
+
+    villaMarker.on("click", () => {
+      selectedSpotId = "villa";
+      clearRouteLine();
+      map.flyTo([VILLA.lat, VILLA.lng], 16, { duration: 0.65 });
+      renderVillaDetail();
+      expandMobileSheet();
+    });
+
+    const spotsLayer = L.layerGroup().addTo(map);
+    let routeLine = null;
+    const markerById = {};
+
+    function clearRouteLine() {
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    }
+
+    function drawSightline(spot) {
+      clearRouteLine();
+      routeLine = L.polyline([[VILLA.lat, VILLA.lng], [spot.lat, spot.lng]], {
+        color: "#c46244",
+        weight: 2.5,
+        opacity: 0.85,
+        dashArray: "6, 7",
+        pane: "routePane"
+      }).addTo(map);
+    }
+
+    // ==================== 3. RENDER DAY BAR & MAP MARKERS ====================
+    const daybarEl = document.getElementById("daybar");
+    const panelHeadEl = document.getElementById("panel-head");
+    const panelBodyEl = document.getElementById("panel-body");
+    const panelEl = document.getElementById("panel");
+
+    function renderDayBar() {
+      daybarEl.innerHTML = DAYS.map(d => {
+        const isActive = d.key === currentDay;
+        const cls = ["day-pill", d.special ? "special" : "", isActive ? "active" : ""].filter(Boolean).join(" ");
+        return `<button class="${cls}" data-day="${d.key}">${d.label} <span class="dp-date">${d.date}</span></button>`;
+      }).join("");
+
+      daybarEl.querySelectorAll(".day-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const raw = btn.dataset.day;
+          selectDay(raw === "all" ? "all" : Number(raw));
+        });
+      });
+    }
+
+    function getFilteredSpots() {
+      if (currentDay === "all") return SPOTS;
+      return SPOTS.filter(s => s.day === currentDay);
+    }
+
+    function makeSpotIcon(spot) {
+      const label = currentDay === "all" ? `D${spot.day}` : spot.code;
+      const isSelected = spot.id === selectedSpotId;
+      const isPicked = picks.has(spot.id);
+      const cls = ["pin-spot", spot.warm ? "warm" : "", isPicked ? "picked" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
+      return L.divIcon({
+        className: "",
+        html: `<div class="${cls}">${label}</div>`,
+        iconSize: [34, 28],
+        iconAnchor: [17, 14]
+      });
+    }
+
+    function renderMarkers(shouldFit = true) {
+      spotsLayer.clearLayers();
+      Object.keys(markerById).forEach(k => delete markerById[k]);
+
+      const list = getFilteredSpots();
+      const boundsPts = [[VILLA.lat, VILLA.lng]];
+
+      list.forEach(spot => {
+        boundsPts.push([spot.lat, spot.lng]);
+        const m = L.marker([spot.lat, spot.lng], {
+          icon: makeSpotIcon(spot),
+          pane: "spotsPane",
+          zIndexOffset: spot.id === selectedSpotId ? 500 : 100
+        }).addTo(spotsLayer);
+
+        m.bindTooltip(`${spot.name}・騎車 ${spot.scooter}`, {
+          direction: "top",
+          offset: [0, -14],
+          className: "cm-tip"
+        });
+
+        m.on("click", () => focusSpot(spot.id));
+        markerById[spot.id] = m;
+      });
+
+      if (shouldFit) fitCurrentView(boundsPts);
+    }
+
+    function fitCurrentView(pts) {
+      const list = pts || [[VILLA.lat, VILLA.lng], ...getFilteredSpots().map(s => [s.lat, s.lng])];
+      const bounds = L.latLngBounds(list);
+      const isMobile = window.innerWidth <= 768;
+      map.fitBounds(bounds, {
+        paddingTopLeft: isMobile ? [32, 118] : [64, 86],
+        paddingBottomRight: isMobile ? [32, Math.round(window.innerHeight * 0.48)] : [416, 48],
+        maxZoom: 15.5,
+        animate: true,
+        duration: 0.65
+      });
+    }
+
+    // ==================== 4. RENDER PANEL (DAY LIST & SPOT DETAIL) ====================
+    function renderDayList() {
+      const dayMeta = DAYS.find(d => d.key === currentDay);
+      const list = getFilteredSpots();
+      const pickedInView = list.filter(s => picks.has(s.id)).length;
+
+      panelHeadEl.innerHTML = `
+        <div class="ph-row">
+          <div class="ph-kicker">${dayMeta.date} ・ 共 ${list.length} 個選項</div>
+          <span class="picked-badge">已標記想去 ${picks.size}</span>
+        </div>
+        <div class="ph-title">${dayMeta.title}</div>
+        <div class="ph-note">${dayMeta.note}</div>
+      `;
+
+      // Group by slot (or by day when "all")
+      const groups = new Map();
+      list.forEach(s => {
+        const gKey = currentDay === "all" ? `Day ${s.day}（${DAYS.find(d => d.key === s.day).date}）` : s.slot;
+        if (!groups.has(gKey)) groups.set(gKey, []);
+        groups.get(gKey).push(s);
+      });
+
+      let html = "";
+      groups.forEach((items, gTitle) => {
+        html += `<div class="slot-title">${gTitle}</div>`;
+        items.forEach(s => {
+          const isPicked = picks.has(s.id);
+          const isActive = s.id === selectedSpotId;
+          html += `
+            <div class="opt-card ${isPicked ? "picked" : ""} ${isActive ? "active" : ""}" data-id="${s.id}">
+              <img class="opt-thumb" src="${s.photo}" alt="${s.name}" loading="lazy" />
+              <div class="opt-info">
+                <div class="opt-top">
+                  <div>
+                    <span class="opt-code ${s.warm ? "warm" : ""}">${currentDay === "all" ? `D${s.day}・${s.code}` : `選項 ${s.code}`}</span>
+                    <div class="opt-name">${s.name}</div>
+                  </div>
+                  <button class="pick-btn ${isPicked ? "on" : ""}" data-pick="${s.id}" title="${isPicked ? "取消標記想去" : "標記我想去"}">
+                    <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  </button>
+                </div>
+                <div>
+                  <div class="opt-hrs">${s.hours}</div>
+                  <div class="opt-commute">騎車 ${s.scooter} ｜ 走路 ${s.walk}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      panelBodyEl.innerHTML = html;
+      panelBodyEl.scrollTop = 0;
+
+      panelBodyEl.querySelectorAll(".opt-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".pick-btn")) return;
+          focusSpot(card.dataset.id);
+        });
+      });
+
+      panelBodyEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePick(btn.dataset.pick);
+        });
+      });
+    }
+
+    function renderSpotDetail(spot) {
+      const dayMeta = DAYS.find(d => d.key === spot.day);
+      const isPicked = picks.has(spot.id);
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${VILLA.lat},${VILLA.lng}&destination=${spot.lat},${spot.lng}&travelmode=driving`;
+
+      panelHeadEl.innerHTML = `
+        <button class="detail-back" id="btnBackList">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          返回 ${currentDay === "all" ? "全部清單" : `Day ${currentDay} 選單`}
+        </button>
+        <div class="ph-row">
+          <span class="ph-kicker">${dayMeta.label} ${dayMeta.date} ・ 選項 ${spot.code}</span>
+          <span class="picked-badge">${isPicked ? "已加入想去" : "可選行程"}</span>
+        </div>
+      `;
+
+      panelBodyEl.innerHTML = `
+        <img class="detail-hero" src="${spot.photo}" alt="${spot.name}" />
+        <div class="detail-title">${spot.name}</div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-lbl">
+              <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+              騎摩托車（從 Villa）
+            </div>
+            <div class="kpi-val">${spot.scooter}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">
+              <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M10 22l1-7-2-2 1-5 4 2 2 4"/><path d="M15 22l-2-6"/></svg>
+              走路步行（從 Villa）
+            </div>
+            <div class="kpi-val">${spot.walk}</div>
+          </div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-row"><span class="kv-k">營業時間</span><span class="kv-v">${spot.hours}</span></div>
+          <div class="kv-row"><span class="kv-k">建議時段</span><span class="kv-v">${spot.slot}</span></div>
+        </div>
+        <div class="detail-desc">${spot.desc}</div>
+        <div class="detail-actions">
+          <a class="btn-primary" href="${gmapsUrl}" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            Google Maps 導航
+          </a>
+          <button class="btn-secondary ${isPicked ? "on" : ""}" id="btnDetailPick">
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            ${isPicked ? "已想去" : "想去"}
+          </button>
+        </div>
+      `;
+      panelBodyEl.scrollTop = 0;
+
+      document.getElementById("btnBackList").addEventListener("click", () => {
+        selectedSpotId = null;
+        clearRouteLine();
+        renderMarkers(false);
+        renderDayList();
+      });
+
+      document.getElementById("btnDetailPick").addEventListener("click", () => {
+        togglePick(spot.id, true);
+      });
+    }
+
+    function renderVillaDetail() {
+      const gmapsVilla = `https://www.google.com/maps/search/?api=1&query=${VILLA.lat},${VILLA.lng}`;
+      panelHeadEl.innerHTML = `
+        <button class="detail-back" id="btnBackFromVilla">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          返回行程選單
+        </button>
+        <div class="ph-kicker">本次住宿基地・常駐地標</div>
+      `;
+
+      panelBodyEl.innerHTML = `
+        <div class="detail-title" style="margin-top:2px;">${VILLA.name}</div>
+        <div class="kv-box" style="margin-top:10px;">
+          <div class="kv-row"><span class="kv-k">入住期間</span><span class="kv-v">12/28（一）－ 01/04（一）7 晚</span></div>
+          <div class="kv-row"><span class="kv-k">入退時間</span><span class="kv-v">${VILLA.hours}</span></div>
+          <div class="kv-row"><span class="kv-k">地址</span><span class="kv-v" style="max-width:210px;">${VILLA.address}</span></div>
+          <div class="kv-row"><span class="kv-k">領取鑰匙</span><span class="kv-v">自助信箱領取（須提前通知屋主）</span></div>
+        </div>
+        <div class="detail-desc">${VILLA.desc}</div>
+        <div class="detail-actions">
+          <a class="btn-primary" href="${gmapsVilla}" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            導航回住宿 Villa
+          </a>
+        </div>
+      `;
+      panelBodyEl.scrollTop = 0;
+
+      document.getElementById("btnBackFromVilla").addEventListener("click", () => {
+        selectedSpotId = null;
+        renderDayList();
+      });
+    }
+
+    // ==================== 5. INTERACTIONS ====================
+    function selectDay(dayKey) {
+      currentDay = dayKey;
+      selectedSpotId = null;
+      clearRouteLine();
+      renderDayBar();
+      renderMarkers(true);
+      renderDayList();
+      // Keep active pill scrolled into view
+      const activeBtn = daybarEl.querySelector(".day-pill.active");
+      if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    function focusSpot(spotId) {
+      const spot = SPOTS.find(s => s.id === spotId);
+      if (!spot) return;
+      selectedSpotId = spotId;
+      renderMarkers(false);
+      drawSightline(spot);
+
+      // Fit both Villa & selected spot cleanly so user sees exact spatial relation
+      const isMobile = window.innerWidth <= 768;
+      const bounds = L.latLngBounds([[VILLA.lat, VILLA.lng], [spot.lat, spot.lng]]);
+      map.fitBounds(bounds, {
+        paddingTopLeft: isMobile ? [40, 125] : [80, 96],
+        paddingBottomRight: isMobile ? [40, Math.round(window.innerHeight * 0.5)] : [430, 64],
+        maxZoom: 16,
+        animate: true,
+        duration: 0.6
+      });
+
+      renderSpotDetail(spot);
+      expandMobileSheet();
+    }
+
+    function togglePick(spotId, stayInDetail = false) {
+      if (picks.has(spotId)) {
+        picks.delete(spotId);
+        showToast("已取消標記");
+      } else {
+        picks.add(spotId);
+        showToast("已標記為「我想去」（自動儲存在本機）");
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...picks]));
+      renderMarkers(false);
+      if (stayInDetail) {
+        const spot = SPOTS.find(s => s.id === spotId);
+        if (spot) renderSpotDetail(spot);
+      } else {
+        renderDayList();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function expandMobileSheet() {
+      if (window.innerWidth <= 768) {
+        panelEl.classList.remove("collapsed");
+      }
+    }
+
+    // Mobile sheet handle toggle
+    document.getElementById("sheet-handle-bar").addEventListener("click", () => {
+      if (panelEl.classList.contains("collapsed")) {
+        panelEl.classList.remove("collapsed");
+      } else if (panelEl.classList.contains("expanded")) {
+        panelEl.classList.remove("expanded");
+        panelEl.classList.add("collapsed");
+      } else {
+        panelEl.classList.add("expanded");
+      }
+    });
+
+    // Topbar & Map tool events
+    document.getElementById("brand").addEventListener("click", () => selectDay("all"));
+    document.getElementById("btnVilla").addEventListener("click", () => {
+      selectedSpotId = "villa";
+      clearRouteLine();
+      map.flyTo([VILLA.lat, VILLA.lng], 16, { duration: 0.65 });
+      renderVillaDetail();
+      expandMobileSheet();
+    });
+
+    document.getElementById("btnBasemap").addEventListener("click", () => {
+      isSatellite = !isSatellite;
+      const btn = document.getElementById("btnBasemap");
+      const lbl = document.getElementById("basemapLbl");
+      if (isSatellite) {
+        map.removeLayer(osmLayer);
+        satLayer.addTo(map);
+        btn.classList.add("active");
+        lbl.textContent = "街道圖";
+      } else {
+        map.removeLayer(satLayer);
+        osmLayer.addTo(map);
+        btn.classList.remove("active");
+        lbl.textContent = "衛星圖";
+      }
+    });
+
+    const modal = document.getElementById("info-modal");
+    document.getElementById("btnInfo").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("btnCloseModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    document.getElementById("btnZoomIn").addEventListener("click", () => map.zoomIn());
+    document.getElementById("btnZoomOut").addEventListener("click", () => map.zoomOut());
+    document.getElementById("btnFit").addEventListener("click", () => fitCurrentView());
+
+    document.getElementById("btnGps").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("瀏覽器不支援定位功能");
+        return;
+      }
+      showToast("正在取得目前位置...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude: lat, longitude: lng } = pos.coords;
+          if (!CM_BOUNDS.contains([lat, lng])) {
+            showToast("你目前在清邁地圖範圍外，已為你定位回住宿 Villa");
+            map.flyTo([VILLA.lat, VILLA.lng], 15.5, { duration: 0.65 });
+            return;
+          }
+          if (gpsMarker) map.removeLayer(gpsMarker);
+          gpsMarker = L.circleMarker([lat, lng], {
+            radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, pane: "gpsPane"
+          }).addTo(map).bindTooltip("你目前的位置", { className: "cm-tip" });
+          map.flyTo([lat, lng], 16, { duration: 0.65 });
+          showToast("已定位至你目前的位置");
+        },
+        () => showToast("無法取得定位，請確認瀏覽器定位權限"),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    // Initial Boot — start on Day 1 or All? Starting on "all" gives instant overview, and every Day 1–8 pill is 1 click away!
+    selectDay(1);
+  </script>
+</body>
+</html>
